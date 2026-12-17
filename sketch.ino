@@ -45,3 +45,63 @@ void setup() {
   if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
     Serial.println("Screen not found");
   }
+  display.setTextColor(SSD1306_WHITE);
+  showScreen("IDLE", "Tap = go");
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // 1. Button: start or stop
+  if (tapped) {
+    tapped = false;
+    if (now - lastTap >= 200) {
+      lastTap = now;
+      if (state == IDLE) {
+        state = MONITORING;
+        lastRead = now - 2000;       // take the first reading right away
+      } else {
+        state = IDLE;
+        ledOn = false;
+        digitalWrite(LED_PIN, LOW);
+        showScreen("IDLE", "Tap = go");
+      }
+    }
+  }
+
+  // 2. Sensor: every 2 seconds, unless idle
+  if (state != IDLE && now - lastRead >= 2000) {
+    lastRead = now;
+    float tempC = dht.getTemperature();
+
+    if (isnan(tempC)) {
+      showScreen("SENSOR ERROR", "--");
+    } else {
+      if (tempC >= TEMP_LIMIT) {
+        state = ALARM;
+      } else {
+        state = MONITORING;
+      }
+
+      char text[16];
+      snprintf(text, sizeof(text), "%.1f C", tempC);
+      if (state == ALARM) {
+        showScreen("ALARM! TOO HOT", text);
+      } else {
+        showScreen("MONITORING", text);
+      }
+      Serial.println(text);
+    }
+  }
+
+  // 3. LED: slow when monitoring, fast in alarm
+  unsigned long interval = 500;
+  if (state == ALARM) {
+    interval = 100;
+  }
+  if (state != IDLE && now - lastToggle >= interval) {
+    ledOn = !ledOn;
+    digitalWrite(LED_PIN, ledOn);
+    lastToggle = now;
+  }
+}
