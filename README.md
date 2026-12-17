@@ -2,7 +2,7 @@
 
 A temperature monitor with an over-temperature alarm, built and tested in the [Wokwi](https://wokwi.com) ESP32 simulator.
 
-**Live simulation:** PASTE-YOUR-WOKWI-LINK-HERE
+**Live simulation:** <img width="2530" height="1291" alt="image" src="https://github.com/user-attachments/assets/e24d58c7-4fa4-47d1-846f-72290836b800" />
 
 ![Temperature monitor in the alarm state](alarm.png)
 
